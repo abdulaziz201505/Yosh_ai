@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yosh AI - Video Darsliklar Platformasi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #f472b6;
+            --neon-blue: #38bdf8;
+            --neon-purple: #a78bfa;
+            --neon-pink: #f472b6;
+            --success: #34d399;
+            --danger: #f87171;
+            --warning: #fbbf24;
+            --dark: #0f0f23;
+            --dark-2: #1a1a3e;
+            --dark-3: #252550;
+            --dark-4: #2d2d5e;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-light: rgba(255, 255, 255, 0.1);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-full: 9999px;
+            --telegram: #2AABEE;
+            --youtube: #FF0000
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh
+        }
+
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: .3;
+            animation: orbF 20s ease-in-out infinite
+        }
+
+        .bg-orb:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #6366f1, transparent 70%);
+            top: -10%;
+            left: -5%
+        }
+
+        .bg-orb:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #f472b6, transparent 70%);
+            top: 50%;
+            right: -10%;
+            animation-delay: -7s;
+            animation-duration: 25s
+        }
+
+        .bg-orb:nth-child(3) {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #38bdf8, transparent 70%);
+            bottom: -5%;
+            left: 30%;
+            animation-delay: -14s;
+            animation-duration: 22s
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px);
+            background-size: 60px 60px
+        }
+
+        @keyframes orbF {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1)
+            }
+
+            25% {
+                transform: translate(50px, -30px) scale(1.1)
+            }
+
+            50% {
+                transform: translate(-20px, 40px) scale(.95)
+            }
+
+            75% {
+                transform: translate(30px, 20px) scale(1.05)
+            }
+        }
+
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px)
+        }
+
+        .logo-img {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(99, 102, 241, .3));
+            transition: transform .3s
+        }
+
+        .logo:hover .logo-img {
+            transform: scale(1.05)
+        }
+
+        .splash-logo-img {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 40px rgba(99, 102, 241, .4));
+            animation: sp 2.5s ease-in-out infinite
+        }
+
+        .auth-logo-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px rgba(99, 102, 241, .3))
+        }
+
+        .profile-logo-img {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 30px rgba(99, 102, 241, .3))
+        }
+
+        @keyframes sp {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.06)
+            }
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: .75rem 0;
+            background: rgba(15, 15, 35, .85);
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(30px)
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff
+        }
+
+        .logo-text span {
+            background: linear-gradient(135deg, #fff, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            align-items: center
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: .9rem;
+            font-weight: 500;
+            transition: all .3s;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: var(--glass-light)
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 0 30px rgba(99, 102, 241, .3)
+        }
+
+        .nav-socials {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-left: 8px;
+            padding-left: 12px;
+            border-left: 1px solid var(--glass-border)
+        }
+
+        .btn-social {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            font-size: .95rem;
+            cursor: pointer;
+            transition: all .3s;
+            text-decoration: none
+        }
+
+        .btn-social.tg {
+            background: rgba(42, 171, 238, .1);
+            border: 1px solid rgba(42, 171, 238, .2);
+            color: var(--telegram)
+        }
+
+        .btn-social.tg:hover {
+            background: rgba(42, 171, 238, .22);
+            border-color: rgba(42, 171, 238, .5);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(42, 171, 238, .2)
+        }
+
+        .btn-social.yt {
+            background: rgba(255, 0, 0, .08);
+            border: 1px solid rgba(255, 0, 0, .15);
+            color: var(--youtube)
+        }
+
+        .btn-social.yt:hover {
+            background: rgba(255, 0, 0, .18);
+            border-color: rgba(255, 0, 0, .4);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 0, 0, .2)
+        }
+
+        .btn-logout {
+            background: rgba(248, 113, 113, .1);
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, .2);
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: all .3s;
+            font-size: .85rem;
+            font-weight: 500;
+            font-family: inherit
+        }
+
+        .btn-logout:hover {
+            background: rgba(248, 113, 113, .2);
+            border-color: rgba(248, 113, 113, .4)
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px
+        }
+
+        .hamburger span {
+            width: 22px;
+            height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: .3s
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 60px)
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px
+        }
+
+        .page {
+            display: none;
+            animation: pgIn .6s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .page.active {
+            display: block
+        }
+
+        @keyframes pgIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(.98)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        #splash {
+            display: flex !important
+        }
+
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh
+        }
+
+        .splash-logo-wrap {
+            position: relative;
+            margin-bottom: 40px
+        }
+
+        .splash-ring {
+            position: absolute;
+            inset: -20px;
+            border: 2px solid rgba(99, 102, 241, .3);
+            border-radius: 50%;
+            animation: sr 2s ease-out infinite
+        }
+
+        .splash-ring:nth-child(2) {
+            inset: -40px;
+            border-color: rgba(244, 114, 182, .2);
+            animation-delay: .5s
+        }
+
+        .splash-ring:nth-child(3) {
+            inset: -60px;
+            border-color: rgba(56, 189, 248, .12);
+            animation-delay: 1s
+        }
+
+        @keyframes sr {
+            0% {
+                transform: scale(.8);
+                opacity: 1
+            }
+
+            100% {
+                transform: scale(1.3);
+                opacity: 0
+            }
+        }
+
+        .splash-content h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .splash-content>p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 50px
+        }
+
+        .splash-loader {
+            display: flex;
+            gap: 8px
+        }
+
+        .splash-loader span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: sd 1.4s ease-in-out infinite
+        }
+
+        .splash-loader span:nth-child(1) {
+            background: var(--primary)
+        }
+
+        .splash-loader span:nth-child(2) {
+            background: var(--neon-purple);
+            animation-delay: .2s
+        }
+
+        .splash-loader span:nth-child(3) {
+            background: var(--neon-pink);
+            animation-delay: .4s
+        }
+
+        @keyframes sd {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(.6);
+                opacity: .4
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1
+            }
+        }
+
+        .hero-section {
+            padding: 5rem 2rem;
+            border-radius: 24px;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(99, 102, 241, .15), rgba(244, 114, 182, .1), rgba(56, 189, 248, .08));
+            border: 1px solid var(--glass-border)
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(99, 102, 241, .1), transparent, rgba(244, 114, 182, .1), transparent);
+            animation: hr 15s linear infinite
+        }
+
+        @keyframes hr {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--glass-light);
+            border: 1px solid rgba(99, 102, 241, .3);
+            border-radius: var(--radius-full);
+            padding: 6px 16px;
+            font-size: .8rem;
+            color: var(--neon-purple);
+            margin-bottom: 1.5rem;
+            font-weight: 500
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1rem
+        }
+
+        .hero-content h1 .gt {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hero-content>p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .btn-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: var(--radius-full);
+            font-size: .95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all .3s cubic-bezier(.16, 1, .3, 1);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden
+        }
+
+        .btn-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, .08), transparent);
+            transform: translateX(-100%);
+            transition: transform .5s
+        }
+
+        .btn-hero:hover::before {
+            transform: translateX(100%)
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px)
+        }
+
+        .btn-hero.tg {
+            background: rgba(42, 171, 238, .12);
+            border: 1px solid rgba(42, 171, 238, .3);
+            color: var(--telegram)
+        }
+
+        .btn-hero.tg:hover {
+            background: rgba(42, 171, 238, .22);
+            border-color: rgba(42, 171, 238, .5);
+            box-shadow: 0 0 30px rgba(42, 171, 238, .2)
+        }
+
+        .btn-hero.yt {
+            background: rgba(255, 0, 0, .1);
+            border: 1px solid rgba(255, 0, 0, .25);
+            color: #fff
+        }
+
+        .btn-hero.yt:hover {
+            background: rgba(255, 0, 0, .2);
+            border-color: rgba(255, 0, 0, .5);
+            box-shadow: 0 0 30px rgba(255, 0, 0, .2)
+        }
+
+        .btn-primary {
+            padding: 14px 32px;
+            border: none;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: .95rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all .3s cubic-bezier(.16, 1, .3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(99, 102, 241, .3), inset 0 1px 0 rgba(255, 255, 255, .1);
+            position: relative;
+            overflow: hidden
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, .1), transparent);
+            transform: translateX(-100%);
+            transition: transform .5s
+        }
+
+        .btn-primary:hover::before {
+            transform: translateX(100%)
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(99, 102, 241, .5)
+        }
+
+        .btn-primary:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: .9rem;
+            font-weight: 500;
+            font-family: inherit;
+            transition: all .3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--glass);
+            color: var(--text)
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-light);
+            border-color: rgba(255, 255, 255, .2);
+            transform: translateY(-1px)
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, .1);
+            border: 1px solid rgba(248, 113, 113, .2);
+            color: var(--danger);
+            width: 100%;
+            justify-content: center;
+            margin-top: 2rem;
+            border-radius: var(--radius-sm)
+        }
+
+        .btn-danger:hover {
+            background: rgba(248, 113, 113, .2);
+            border-color: rgba(248, 113, 113, .4)
+        }
+
+        .btn-link {
+            background: none;
+            color: var(--neon-purple);
+            padding: 8px 0;
+            margin-top: 12px;
+            font-size: .9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color .3s
+        }
+
+        .btn-link:hover {
+            color: var(--neon-pink)
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: .8rem;
+            border-radius: var(--radius-sm)
+        }
+
+        .btn-warning {
+            background: rgba(251, 191, 36, .1);
+            border: 1px solid rgba(251, 191, 36, .25);
+            color: var(--warning)
+        }
+
+        .btn-warning:hover {
+            background: rgba(251, 191, 36, .2);
+            border-color: rgba(251, 191, 36, .4)
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            transition: all .4s cubic-bezier(.16, 1, .3, 1);
+            cursor: default;
+            position: relative;
+            overflow: hidden
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, .05), transparent);
+            opacity: 0;
+            transition: opacity .4s
+        }
+
+        .feature-card:hover::before {
+            opacity: 1
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, .3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .3), 0 0 30px rgba(99, 102, 241, .1)
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin: 0 auto 1.2rem
+        }
+
+        .feature-card:nth-child(1) .feature-icon {
+            background: linear-gradient(135deg, rgba(99, 102, 241, .2), rgba(99, 102, 241, .05));
+            color: var(--neon-blue);
+            border: 1px solid rgba(99, 102, 241, .2)
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background: linear-gradient(135deg, rgba(244, 114, 182, .2), rgba(244, 114, 182, .05));
+            color: var(--neon-pink);
+            border: 1px solid rgba(244, 114, 182, .2)
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background: linear-gradient(135deg, rgba(52, 211, 153, .2), rgba(52, 211, 153, .05));
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, .2)
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: .5rem;
+            color: #fff
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: .9rem
+        }
+
+        .form-container {
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            max-width: 700px;
+            margin: 0 auto
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: .9rem;
+            color: var(--text)
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            font-size: .95rem;
+            transition: all .3s;
+            font-family: inherit;
+            background: rgba(255, 255, 255, .03);
+            color: #fff
+        }
+
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            cursor: pointer
+        }
+
+        .form-group select option {
+            background: var(--dark-2);
+            color: #fff
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-dim)
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15);
+            background: rgba(99, 102, 241, .05)
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: .8rem;
+            margin-top: 6px;
+            display: block
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 1rem;
+            font-size: .9rem
+        }
+
+        .message.success {
+            background: rgba(52, 211, 153, .1);
+            border: 1px solid rgba(52, 211, 153, .2);
+            color: var(--success)
+        }
+
+        .message.error {
+            background: rgba(248, 113, 113, .1);
+            border: 1px solid rgba(248, 113, 113, .2);
+            color: var(--danger)
+        }
+
+        .message.info {
+            background: rgba(42, 171, 238, .08);
+            border: 1px solid rgba(42, 171, 238, .2);
+            color: var(--telegram)
+        }
+
+        .message.warning {
+            background: rgba(251, 191, 36, .08);
+            border: 1px solid rgba(251, 191, 36, .2);
+            color: var(--warning)
+        }
+
+        .form-info {
+            background: rgba(56, 189, 248, .05);
+            border: 1px solid rgba(56, 189, 248, .15);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            color: var(--neon-blue)
+        }
+
+        .form-info h4 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .95rem
+        }
+
+        .form-info ul {
+            list-style: none
+        }
+
+        .form-info li {
+            margin-bottom: 8px;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: .9rem;
+            color: var(--text-muted)
+        }
+
+        .form-info li::before {
+            content: "\2713";
+            position: absolute;
+            left: 0;
+            color: var(--neon-blue);
+            font-weight: bold
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem
+        }
+
+        .auth-card {
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(20, 20, 50, .9);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(30px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 60px rgba(99, 102, 241, .08)
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--neon-blue))
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem
+        }
+
+        .auth-logo-wrap {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: center
+        }
+
+        .auth-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px
+        }
+
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: .9rem
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .phone-input {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            transition: all .3s;
+            background: rgba(255, 255, 255, .03)
+        }
+
+        .phone-input:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15)
+        }
+
+        .phone-input .prefix {
+            background: rgba(255, 255, 255, .05);
+            padding: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-right: 1px solid var(--glass-border);
+            font-size: .95rem
+        }
+
+        .phone-input input {
+            border: none !important;
+            flex: 1;
+            padding: 14px !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: #fff;
+            font-family: inherit;
+            font-size: .95rem
+        }
+
+        .phone-input input:focus {
+            outline: none
+        }
+
+        .auth-method-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 4px
+        }
+
+        .btn-method {
+            padding: 14px;
+            border: 2px solid var(--glass-border);
+            background: rgba(255, 255, 255, .02);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all .3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: .85rem;
+            font-family: inherit
+        }
+
+        .btn-method:hover {
+            border-color: var(--primary);
+            color: var(--neon-purple);
+            background: rgba(99, 102, 241, .05)
+        }
+
+        .btn-method.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, .2), rgba(244, 114, 182, .1));
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, .15)
+        }
+
+        .btn-method i {
+            font-size: 1.3rem
+        }
+
+        .otp-input {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 12px 0 20px
+        }
+
+        .otp-digit {
+            width: 54px !important;
+            height: 60px !important;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid var(--glass-border) !important;
+            border-radius: 14px !important;
+            transition: all .3s;
+            background: rgba(255, 255, 255, .03) !important;
+            color: #fff !important;
+            box-shadow: none !important;
+            padding: 0 !important
+        }
+
+        .otp-digit:focus {
+            outline: none !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15), 0 0 20px rgba(99, 102, 241, .1) !important;
+            background: rgba(99, 102, 241, .05) !important
+        }
+
+        .timer {
+            background: rgba(251, 191, 36, .08);
+            border: 1px solid rgba(251, 191, 36, .15);
+            color: var(--warning);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px 0;
+            font-weight: 600;
+            font-size: .9rem
+        }
+
+        .pattern-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-size: .9rem;
+            padding: 12px 16px;
+            background: rgba(99, 102, 241, .06);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(99, 102, 241, .15)
+        }
+
+        .pattern-info i {
+            color: var(--neon-purple);
+            font-size: 1rem
+        }
+
+        .pattern-container {
+            position: relative;
+            margin: 0 auto 1rem;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--glass-border);
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, .02);
+            transition: all .3s
+        }
+
+        .pattern-container.drawing {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(99, 102, 241, .15)
+        }
+
+        .pattern-container.success {
+            border-color: var(--success);
+            box-shadow: 0 0 30px rgba(52, 211, 153, .2)
+        }
+
+        .pattern-container.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 30px rgba(248, 113, 113, .2);
+            animation: pS .5s
+        }
+
+        @keyframes pS {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-8px)
+            }
+
+            75% {
+                transform: translateX(8px)
+            }
+        }
+
+        #patternCanvas {
+            display: block;
+            cursor: crosshair;
+            border-radius: 18px
+        }
+
+        .pattern-status {
+            text-align: center;
+            font-size: .85rem;
+            margin-bottom: 12px;
+            min-height: 20px;
+            color: var(--text-muted)
+        }
+
+        .pattern-status.success {
+            color: var(--success);
+            font-weight: 600
+        }
+
+        .pattern-status.error {
+            color: var(--danger);
+            font-weight: 600
+        }
+
+        .pattern-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 4px
+        }
+
+        .pattern-buttons .btn-secondary,
+        .pattern-buttons .btn-primary {
+            flex: 1;
+            justify-content: center;
+            padding: 12px
+        }
+
+        .pin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: .9rem;
+            padding: 12px 16px;
+            background: rgba(99, 102, 241, .06);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(99, 102, 241, .15)
+        }
+
+        .pin-info i {
+            color: var(--neon-purple)
+        }
+
+        .pin-label {
+            text-align: center;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+            font-size: 1.05rem
+        }
+
+        .pin-steps {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: .8rem;
+            margin-bottom: 1.2rem
+        }
+
+        .pin-display {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 1.5rem
+        }
+
+        .pin-dot {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--dark-4);
+            border-radius: 50%;
+            transition: all .2s;
+            background: transparent
+        }
+
+        .pin-dot.filled {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(99, 102, 241, .5);
+            transform: scale(1.15)
+        }
+
+        .pin-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 280px;
+            margin: 0 auto
+        }
+
+        .pin-key {
+            height: 54px;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .03);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: inherit
+        }
+
+        .pin-key:hover {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .pin-key:active {
+            transform: scale(.93);
+            background: rgba(99, 102, 241, .15)
+        }
+
+        .pin-key.key-back {
+            background: rgba(248, 113, 113, .05);
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, .15)
+        }
+
+        .pin-key.key-empty {
+            background: transparent;
+            border-color: transparent;
+            cursor: default
+        }
+
+        .code-display-panel {
+            background: linear-gradient(135deg, rgba(99, 102, 241, .12), rgba(244, 114, 182, .08));
+            border: 1px solid rgba(99, 102, 241, .25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .code-display-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(99, 102, 241, .06), transparent, rgba(244, 114, 182, .06), transparent);
+            animation: hr 10s linear infinite
+        }
+
+        .code-display-label {
+            position: relative;
+            z-index: 1;
+            font-size: .82rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px
+        }
+
+        .code-display-label i {
+            color: var(--neon-purple)
+        }
+
+        .code-display-number {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 12px
+        }
+
+        .code-display-digit {
+            width: 52px;
+            height: 58px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, .3);
+            border: 1px solid rgba(99, 102, 241, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(99, 102, 241, .5);
+            animation: codeDigitIn .4s cubic-bezier(.16, 1, .3, 1) backwards
+        }
+
+        .code-display-digit:nth-child(1) {
+            animation-delay: .05s
+        }
+
+        .code-display-digit:nth-child(2) {
+            animation-delay: .1s
+        }
+
+        .code-display-digit:nth-child(3) {
+            animation-delay: .15s
+        }
+
+        .code-display-digit:nth-child(4) {
+            animation-delay: .2s
+        }
+
+        @keyframes codeDigitIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px) scale(.8)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        .code-copy-btn {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99, 102, 241, .2);
+            border: 1px solid rgba(99, 102, 241, .3);
+            color: var(--neon-purple);
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all .3s
+        }
+
+        .code-copy-btn:hover {
+            background: rgba(99, 102, 241, .3);
+            border-color: rgba(99, 102, 241, .5)
+        }
+
+        .code-copy-btn.copied {
+            background: rgba(52, 211, 153, .2);
+            border-color: rgba(52, 211, 153, .3);
+            color: var(--success)
+        }
+
+        .page-header {
+            margin-bottom: 2rem
+        }
+
+        .page-header h2 {
+            margin-bottom: 1rem;
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .page-header h2 i {
+            color: var(--neon-purple)
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-full);
+            font-size: .95rem;
+            background: var(--glass);
+            color: #fff;
+            font-family: inherit;
+            transition: all .3s
+        }
+
+        .search-input::placeholder {
+            color: var(--text-dim)
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15)
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem
+        }
+
+        .course-card {
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all .4s cubic-bezier(.16, 1, .3, 1);
+            cursor: pointer;
+            position: relative
+        }
+
+        .course-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius);
+            border: 1px solid var(--glass-border);
+            pointer-events: none;
+            transition: border-color .3s
+        }
+
+        .course-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .4)
+        }
+
+        .course-card:hover::after {
+            border-color: rgba(99, 102, 241, .3)
+        }
+
+        .course-thumb {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: var(--dark-2);
+            overflow: hidden;
+            background-size: cover;
+            background-position: center
+        }
+
+        .course-thumb::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70%;
+            background: linear-gradient(transparent, rgba(15, 15, 35, .9))
+        }
+
+        .course-thumb-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity .3s;
+            background: rgba(0, 0, 0, .3)
+        }
+
+        .course-card:hover .course-thumb-overlay {
+            opacity: 1
+        }
+
+        .course-play {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 0, 0, .9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 22px;
+            box-shadow: 0 8px 30px rgba(255, 0, 0, .4);
+            transform: scale(.8);
+            transition: transform .3s
+        }
+
+        .course-card:hover .course-play {
+            transform: scale(1)
+        }
+
+        .course-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            background: rgba(0, 0, 0, .6);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: .75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .course-badge i {
+            color: var(--youtube);
+            font-size: .7rem
+        }
+
+        .course-body {
+            padding: 1.2rem 1.5rem
+        }
+
+        .course-body h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: .4rem
+        }
+
+        .course-body .course-desc {
+            color: var(--text-muted);
+            font-size: .85rem;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .course-videos {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-dim);
+            font-size: .82rem;
+            font-weight: 500
+        }
+
+        .course-videos i {
+            color: var(--neon-purple);
+            font-size: .75rem
+        }
+
+        .course-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: .8rem;
+            transition: all .3s;
+            flex-shrink: 0
+        }
+
+        .course-card:hover .course-arrow {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            transform: translateX(4px)
+        }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 5rem 2rem;
+            color: var(--text-dim)
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--dark-4);
+            margin-bottom: 1rem;
+            display: block
+        }
+
+        .course-detail {
+            max-width: 900px;
+            margin: 0 auto
+        }
+
+        .course-detail-header {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 2rem
+        }
+
+        .course-detail-thumb {
+            width: 100%;
+            height: 400px;
+            background: var(--dark-2);
+            background-size: cover;
+            background-position: center;
+            position: relative
+        }
+
+        .course-detail-thumb::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(transparent, rgba(15, 15, 35, 1))
+        }
+
+        .course-detail-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            z-index: 1
+        }
+
+        .course-detail-info h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: .5rem
+        }
+
+        .course-detail-info p {
+            color: var(--text-muted);
+            font-size: .95rem
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: .9rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            margin-bottom: 1.5rem;
+            transition: color .3s
+        }
+
+        .back-btn:hover {
+            color: #fff
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap
+        }
+
+        .video-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 2rem
+        }
+
+        .video-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all .3s
+        }
+
+        .video-item:hover {
+            background: var(--glass-light);
+            border-color: rgba(99, 102, 241, .2)
+        }
+
+        .video-item.active {
+            background: rgba(99, 102, 241, .1);
+            border-color: rgba(99, 102, 241, .3)
+        }
+
+        .video-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(99, 102, 241, .15);
+            color: var(--neon-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            font-weight: 700;
+            flex-shrink: 0
+        }
+
+        .video-item.active .video-num {
+            background: var(--primary);
+            color: #fff
+        }
+
+        .video-title {
+            flex: 1;
+            color: var(--text);
+            font-size: .9rem;
+            font-weight: 500
+        }
+
+        .video-item.active .video-title {
+            color: #fff;
+            font-weight: 600
+        }
+
+        .video-delete-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(248, 113, 113, .15);
+            background: rgba(248, 113, 113, .05);
+            color: var(--danger);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .75rem;
+            flex-shrink: 0;
+            opacity: 0;
+            transition: all .3s
+        }
+
+        .video-item:hover .video-delete-btn {
+            opacity: 1
+        }
+
+        .video-delete-btn:hover {
+            background: rgba(248, 113, 113, .2);
+            border-color: rgba(248, 113, 113, .4)
+        }
+
+        .video-player-wrap {
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 2rem;
+            aspect-ratio: 16/9
+        }
+
+        .video-player-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, .15), rgba(244, 114, 182, .1))
+        }
+
+        .profile-avatar-wrap {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 1rem
+        }
+
+        .profile-header h2 {
+            position: relative;
+            z-index: 1;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem
+        }
+
+        .info-card {
+            padding: 1.2rem;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: all .3s
+        }
+
+        .info-card:hover {
+            border-color: rgba(99, 102, 241, .2);
+            background: rgba(99, 102, 241, .03)
+        }
+
+        .info-card i {
+            color: var(--neon-purple);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 2px
+        }
+
+        .info-content label {
+            display: block;
+            font-size: .75rem;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 600
+        }
+
+        .info-content p {
+            color: #fff;
+            font-weight: 600;
+            font-size: .95rem
+        }
+
+        .profile-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 1rem
+        }
+
+        .profile-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-size: .95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all .3s;
+            text-decoration: none
+        }
+
+        .profile-link-btn.tg {
+            background: rgba(42, 171, 238, .1);
+            border: 1px solid rgba(42, 171, 238, .25);
+            color: var(--telegram)
+        }
+
+        .profile-link-btn.tg:hover {
+            background: rgba(42, 171, 238, .2);
+            border-color: rgba(42, 171, 238, .4);
+            transform: translateY(-1px)
+        }
+
+        .profile-link-btn.yt {
+            background: rgba(255, 0, 0, .08);
+            border: 1px solid rgba(255, 0, 0, .2);
+            color: #fff
+        }
+
+        .profile-link-btn.yt:hover {
+            background: rgba(255, 0, 0, .16);
+            border-color: rgba(255, 0, 0, .4);
+            transform: translateY(-1px)
+        }
+
+        .footer {
+            background: var(--dark-2);
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+            font-size: .85rem
+        }
+
+        .footer p {
+            margin: 4px 0
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap
+        }
+
+        .footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all .3s;
+            font-size: .9rem
+        }
+
+        .footer-link.tg {
+            color: var(--telegram)
+        }
+
+        .footer-link.tg:hover {
+            color: #fff
+        }
+
+        .footer-link.yt {
+            color: rgba(255, 255, 255, .7)
+        }
+
+        .footer-link.yt:hover {
+            color: #fff
+        }
+
+        .add-to-course-hint {
+            background: rgba(99, 102, 241, .06);
+            border: 1px solid rgba(99, 102, 241, .15);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: .88rem;
+            color: var(--text-muted)
+        }
+
+        .add-to-course-hint i {
+            color: var(--neon-purple);
+            font-size: 1.1rem;
+            flex-shrink: 0
+        }
+
+        .add-to-course-hint strong {
+            color: var(--neon-purple)
+        }
+
+        @media(max-width:768px) {
+            .hamburger {
+                display: flex
+            }
+
+            .nav-links {
+                display: none !important;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(15, 15, 35, .95);
+                backdrop-filter: blur(30px);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 4px;
+                border-bottom: 1px solid var(--glass-border)
+            }
+
+            .nav-links.open {
+                display: flex !important
+            }
+
+            .nav-socials {
+                margin-left: 0;
+                padding-left: 0;
+                border-left: none;
+                justify-content: center
+            }
+
+            .hero-content h1 {
+                font-size: 2rem
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: center
+            }
+
+            .features,
+            .courses-grid,
+            .profile-info,
+            .profile-links {
+                grid-template-columns: 1fr
+            }
+
+            .pattern-container {
+                width: 260px;
+                height: 260px
+            }
+
+            .course-detail-thumb {
+                height: 250px
+            }
+
+            .detail-actions {
+                flex-direction: column
+            }
+
+            .detail-actions .btn-secondary,
+            .detail-actions .btn-primary {
+                width: 100%;
+                justify-content: center
+            }
+        }
+
+        @media(max-width:480px) {
+            .splash-content h1 {
+                font-size: 2rem
+            }
+
+            .auth-card {
+                padding: 1.5rem
+            }
+
+            .pattern-container {
+                width: 240px;
+                height: 240px
+            }
+
+            .code-display-digit {
+                width: 44px;
+                height: 50px;
+                font-size: 1.3rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-effects">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-grid"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="container">
+            <a class="logo" onclick="showPage('home')">
+                <img src="https://z-cdn-media.chatglm.cn/files/43759426-5488-46df-9a79-7af241affcb0.png?auth_key=1878737774-d7c2fbe470e94889a563653f1cd1d027-0-feeebbe8b791d03e20c7bf1114fe7c10"
+                    alt="Yosh AI" class="logo-img">
+                <div class="logo-text"><span>Yosh AI</span></div>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <button class="nav-link active" data-page="home">Bosh sahifa</button>
+                <button class="nav-link" data-page="lessons">Darsliklar</button>
+                <button class="nav-link" data-page="add">Qo'shish</button>
+                <button class="nav-link" data-page="profile">Profil</button>
+                <div class="nav-socials">
+                    <a href="https://t.me/yosh_ai" target="_blank" class="btn-social tg" title="Telegram"><i
+                            class="fab fa-telegram-plane"></i></a>
+                    <a href="https://www.youtube.com/@Yosh_ai" target="_blank" class="btn-social yt" title="YouTube"><i
+                            class="fab fa-youtube"></i></a>
+                </div>
+                <button id="logoutBtn" class="btn-logout" style="display:none;"><i class="fas fa-sign-out-alt"></i>
+                    Chiqish</button>
+            </div>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Splash -->
+        <div id="splash" class="page active">
+            <div class="splash-content">
+                <div class="splash-logo-wrap">
+                    <div class="splash-ring"></div>
+                    <div class="splash-ring"></div>
+                    <div class="splash-ring"></div>
+                    <img src="https://z-cdn-media.chatglm.cn/files/43759426-5488-46df-9a79-7af241affcb0.png?auth_key=1878737774-d7c2fbe470e94889a563653f1cd1d027-0-feeebbe8b791d03e20c7bf1114fe7c10"
+                        alt="Yosh AI" class="splash-logo-img">
+                </div>
+                <h1>Yosh AI</h1>
+                <p>Video Darsliklar Platformasi</p>
+                <div class="splash-loader"><span></span><span></span><span></span></div>
+            </div>
+        </div>
+
+        <!-- Home -->
+        <div id="home" class="page">
+            <div class="container" style="padding-top:2rem;">
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <div class="hero-badge"><i class="fas fa-bolt"></i> Yangi platforma</div>
+                        <h1>Yangi Avlod <span class="gt">Ta'limi</span></h1>
+                        <p>Video darsliklar orqali bilim oling, ko'nikmalaringizni rivojlantiring</p>
+                        <div class="hero-actions">
+                            <button class="btn-primary" onclick="showPage('lessons')"><i class="fas fa-play"></i>
+                                Darsliklarni Ko'rish</button>
+                            <a href="https://www.youtube.com/@Yosh_ai" target="_blank" class="btn-hero yt"><i
+                                    class="fab fa-youtube"></i> YouTube</a>
+                            <a href="https://t.me/yosh_ai" target="_blank" class="btn-hero tg"><i
+                                    class="fab fa-telegram-plane"></i> Telegram</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="features">
+                    <div class="feature-card glass">
+                        <div class="feature-icon"><i class="fas fa-play-circle"></i></div>
+                        <h3>Kurslar</h3>
+                        <p>Har bir kursda ko'p video darsliklar</p>
+                    </div>
+                    <div class="feature-card glass">
+                        <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+                        <h3>Qismlarga Bo'lish</h3>
+                        <p>Kursga istalgan vaqtda yangi video qo'shing</p>
+                    </div>
+                    <div class="feature-card glass">
+                        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3>Xavfsiz</h3>
+                        <p>Telefon orqali tasdiqlash kodi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons -->
+        <div id="lessons" class="page">
+            <div class="container" style="padding-top:2rem;">
+                <div class="page-header">
+                    <h2><i class="fas fa-graduation-cap"></i> Barcha Kurslar</h2>
+                    <input type="text" id="searchInput" placeholder="Kurs yoki video izlash..." class="search-input">
+                </div>
+                <div id="coursesContainer" class="courses-grid">
+                    <div class="empty-state"><i class="fas fa-graduation-cap"></i>
+                        <p>Hali kurslar yo'q</p><button class="btn-secondary" onclick="showPage('add')"
+                            style="margin-top:1rem;"><i class="fas fa-plus"></i> Birinchi Kursni Qo'shish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Detail -->
+        <div id="courseDetail" class="page">
+            <div class="container" style="padding-top:2rem;">
+                <button class="back-btn" onclick="showPage('lessons')"><i class="fas fa-arrow-left"></i> Orqaga
+                    qaytish</button>
+                <div class="course-detail">
+                    <div class="course-detail-header">
+                        <div class="course-detail-thumb" id="detailThumb"></div>
+                        <div class="course-detail-info">
+                            <h1 id="detailTitle"></h1>
+                            <p id="detailDesc"></p>
+                        </div>
+                    </div>
+                    <div class="detail-actions" id="detailActions">
+                        <button class="btn-primary" onclick="addVideoToCurrentCourse()"><i class="fas fa-plus"></i>
+                            Video Qo'shish</button>
+                        <button class="btn-secondary btn-warning" onclick="deleteCurrentCourse()"><i
+                                class="fas fa-trash-alt"></i> Kursni O'chirish</button>
+                    </div>
+                    <div class="video-player-wrap" id="videoPlayerWrap">
+                        <p
+                            style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-size:1rem;">
+                            <i class="fas fa-play-circle" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
+                            Videoni tanlang
+                        </p>
+                    </div>
+                    <h3 style="color:#fff;font-weight:700;margin-bottom:1rem;"><i class="fas fa-list"
+                            style="color:var(--neon-purple);margin-right:8px;"></i> Darsliklar ro'yxati <span
+                            id="videoCount" style="color:var(--text-dim);font-size:.85rem;font-weight:500;"></span></h3>
+                    <div id="videoList" class="video-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Lesson -->
+        <div id="add" class="page">
+            <div class="container" style="padding-top:2rem;">
+                <div class="page-header">
+                    <h2><i class="fas fa-plus-circle"></i> Yangi Kurs Qo'shish</h2>
+                </div>
+                <div class="form-container glass">
+                    <!-- Mavjud kurslarga video qo'shish -->
+                    <div id="addToExistingSection" style="display:none;">
+                        <div class="add-to-course-hint">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Mavjud kursga video qo'shish uchun <strong>Darsliklar</strong> sahifasida kursni
+                                oching va <strong>"Video Qo'shish"</strong> tugmasini bosing.</span>
+                        </div>
+                    </div>
+
+                    <form id="addCourseForm">
+                        <div class="form-group"><label for="courseTitle">Kurs Nomi *</label><input type="text"
+                                id="courseTitle" required placeholder="Masalan: SMM Asoslari"><span class="error"
+                                id="courseTitleError"></span></div>
+                        <div class="form-group"><label for="courseDesc">Kurs Tavsifi</label><textarea id="courseDesc"
+                                rows="3" placeholder="Bu kursda nima o'qitiladi?"></textarea></div>
+                        <div style="border-top:1px solid var(--glass-border);margin:1.5rem 0;padding-top:1.5rem;">
+                            <h4
+                                style="color:var(--neon-purple);font-size:1rem;margin-bottom:1rem;display:flex;align-items:center;gap:8px;">
+                                <i class="fas fa-film"></i> Video Darsliklar
+                            </h4>
+                            <div id="videoFields"></div>
+                            <button type="button" class="btn-secondary btn-sm" onclick="addVideoField()"
+                                style="margin-top:.5rem;"><i class="fas fa-plus"></i> Video Qo'shish</button>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;"><i
+                                class="fas fa-plus"></i> Kursni
+                            Saqlash</button>
+                        <div id="successMessage" class="message success" style="display:none;"><i
+                                class="fas fa-check-circle"></i><span id="successText"></span></div>
+                    </form>
+                    <div class="form-info">
+                        <h4><i class="fas fa-info-circle"></i> Qoidalar</h4>
+                        <ul>
+                            <li>Bitta kursga ko'p video darslik qo'shing</li>
+                            <li>Keyinroq ham kursga yangi video qo'sha olasiz</li>
+                            <li>Har bir video alohida YouTube link bilan kiritiladi</li>
+                            <li>Kurs ichida videoni o'chirish ham mumkin</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth -->
+        <div id="auth" class="page">
+            <div class="auth-container">
+                <div class="auth-card" id="authCard">
+                    <div class="auth-header">
+                        <div class="auth-logo-wrap"><img
+                                src="https://z-cdn-media.chatglm.cn/files/43759426-5488-46df-9a79-7af241affcb0.png?auth_key=1878737774-d7c2fbe470e94889a563653f1cd1d027-0-feeebbe8b791d03e20c7bf1114fe7c10"
+                                alt="Yosh AI" class="auth-logo-img"></div>
+                        <h2>Yosh AI</h2>
+                        <p id="authTitle">Hisob Yaratish</p>
+                    </div>
+
+                    <form id="registerForm" class="auth-form">
+                        <div class="form-group"><label>Ismingiz</label><input type="text" id="userName" required
+                                placeholder="Ismingiz"></div>
+                        <div class="form-group"><label>Telefon Raqami</label>
+                            <div class="phone-input"><span class="prefix">+998</span><input type="tel" id="phone"
+                                    maxlength="9" required placeholder="90 123 4567"></div>
+                        </div>
+                        <div class="form-group"><label>Parol Usuli</label>
+                            <div class="auth-method-buttons"><button type="button" class="btn-method active"
+                                    data-method="pattern" onclick="selectAuthMethod('pattern')"><i
+                                        class="fas fa-pen-fancy"></i> Chizish</button><button type="button"
+                                    class="btn-method" data-method="pin" onclick="selectAuthMethod('pin')"><i
+                                        class="fas fa-keyboard"></i> Kod</button></div>
+                        </div>
+                        <button type="submit" class="btn-primary" id="registerSubmitBtn"
+                            style="width:100%;justify-content:center;"><i class="fas fa-key"></i> Kod Olish</button>
+                        <div class="message info" style="margin-top:1rem;"><i class="fas fa-info-circle"></i><span
+                                style="font-size:.82rem;">Telefon raqamingizni kiriting, tasdiqlash kodi ekranda
+                                ko'rinadi.</span></div>
+                        <div id="registerError" class="message error" style="display:none;"><i
+                                class="fas fa-exclamation-circle"></i><span id="registerErrorText"></span></div>
+                    </form>
+
+                    <div id="patternForm" class="auth-form" style="display:none;">
+                        <p class="pattern-info"><i class="fas fa-draw-polygon"></i><span id="patternInfoText">Parol
+                                sifatida chizmang (kamida 4 nuqta)</span></p>
+                        <div class="pattern-container" id="patternContainer"><canvas id="patternCanvas" width="300"
+                                height="300"></canvas></div>
+                        <p id="patternStatus" class="pattern-status"></p>
+                        <div class="pattern-buttons"><button type="button" class="btn-secondary"
+                                onclick="resetPattern()"><i class="fas fa-redo"></i> Qayta</button><button type="button"
+                                class="btn-primary" id="patternSubmitBtn" disabled onclick="submitPattern()"><i
+                                    class="fas fa-check"></i> Tasdiqlash</button></div>
+                        <button type="button" class="btn-link" onclick="backToRegisterFromPattern()"><i
+                                class="fas fa-arrow-left"></i> Orqaga</button>
+                        <div id="patternError" class="message error" style="display:none;"><i
+                                class="fas fa-exclamation-circle"></i><span id="patternErrorText"></span></div>
+                    </div>
+
+                    <div id="pinForm" class="auth-form" style="display:none;">
+                        <p class="pin-info"><i class="fas fa-shield-alt"></i> 4-6 ta raqamdan iborat parol kiriting</p>
+                        <p class="pin-label" id="pinStepLabel">Parolni Kiriting</p>
+                        <p class="pin-steps" id="pinStepText">1/2 qadam</p>
+                        <div class="pin-display" id="pinDisplay">
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                        </div>
+                        <div class="pin-keypad">
+                            <button type="button" class="pin-key" onclick="pinKeyPress('1')">1</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('2')">2</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('3')">3</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('4')">4</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('5')">5</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('6')">6</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('7')">7</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('8')">8</button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('9')">9</button>
+                            <button type="button" class="pin-key key-empty"></button>
+                            <button type="button" class="pin-key" onclick="pinKeyPress('0')">0</button>
+                            <button type="button" class="pin-key key-back" onclick="pinBackspace()"><i
+                                    class="fas fa-backspace"></i></button>
+                        </div>
+                        <button type="button" class="btn-link" onclick="backToRegisterFromPin()"><i
+                                class="fas fa-arrow-left"></i> Orqaga</button>
+                        <div id="pinError" class="message error" style="display:none;"><i
+                                class="fas fa-exclamation-circle"></i><span id="pinErrorText"></span></div>
+                    </div>
+
+                    <form id="otpForm" class="auth-form" style="display:none;">
+                        <div class="code-display-panel" id="codeDisplayPanel">
+                            <div class="code-display-label"><i class="fas fa-key"></i> Tasdiqlash Kodi</div>
+                            <div class="code-display-number" id="codeDisplayNumber"></div>
+                            <button type="button" class="code-copy-btn" id="codeCopyBtn" onclick="copyCode()">
+                                <i class="fas fa-copy"></i> Nusxa olish
+                            </button>
+                        </div>
+                        <div class="form-group"><label>4 Talik Kodni Kiriting</label>
+                            <div class="otp-input"><input type="text" maxlength="1" class="otp-digit" required
+                                    inputmode="numeric"><input type="text" maxlength="1" class="otp-digit" required
+                                    inputmode="numeric"><input type="text" maxlength="1" class="otp-digit" required
+                                    inputmode="numeric"><input type="text" maxlength="1" class="otp-digit" required
+                                    inputmode="numeric"></div>
+                        </div>
+                        <div class="timer"><i class="fas fa-hourglass-half"></i><span id="timerDisplay">15:00</span>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;"><i
+                                class="fas fa-check"></i> Tasdiqlash</button>
+                        <button type="button" class="btn-link" onclick="resendOTP()"><i class="fas fa-redo"></i> Yangi
+                            Kod Olish</button>
+                        <button type="button" class="btn-link" onclick="backToOTP()"><i class="fas fa-arrow-left"></i>
+                            Orqaga</button>
+                        <div id="otpError" class="message error" style="display:none;"><i
+                                class="fas fa-exclamation-circle"></i><span id="otpErrorText"></span></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile" class="page">
+            <div class="container" style="padding-top:2rem;">
+                <div class="profile-header glass">
+                    <div class="profile-avatar-wrap"><img
+                            src="https://z-cdn-media.chatglm.cn/files/43759426-5488-46df-9a79-7af241affcb0.png?auth_key=1878737774-d7c2fbe470e94889a563653f1cd1d027-0-feeebbe8b791d03e20c7bf1114fe7c10"
+                            alt="Yosh AI" class="profile-logo-img"></div>
+                    <h2 id="profileName">Profil</h2>
+                </div>
+                <div class="profile-info">
+                    <div class="info-card glass"><i class="fas fa-user"></i>
+                        <div class="info-content"><label>Ism</label>
+                            <p id="profileUserName">-</p>
+                        </div>
+                    </div>
+                    <div class="info-card glass"><i class="fas fa-phone"></i>
+                        <div class="info-content"><label>Telefon</label>
+                            <p id="profilePhone">-</p>
+                        </div>
+                    </div>
+                    <div class="info-card glass"><i class="fas fa-lock"></i>
+                        <div class="info-content"><label>Parol Turi</label>
+                            <p id="profileAuthType">-</p>
+                        </div>
+                    </div>
+                    <div class="info-card glass"><i class="fas fa-calendar"></i>
+                        <div class="info-content"><label>Ro'yxat</label>
+                            <p id="profileDate">-</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-links">
+                    <a href="https://www.youtube.com/@Yosh_ai" target="_blank" class="profile-link-btn yt"><i
+                            class="fab fa-youtube"></i> YouTube</a>
+                    <a href="https://t.me/yosh_ai" target="_blank" class="profile-link-btn tg"><i
+                            class="fab fa-telegram-plane"></i> Telegram</a>
+                </div>
+                <button id="logoutProfileBtn" class="btn-danger"><i class="fas fa-sign-out-alt"></i> Akkauntdan
+                    Chiqish</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://www.youtube.com/@Yosh_ai" target="_blank" class="footer-link yt"><i
+                        class="fab fa-youtube"></i> Yosh AI YouTube</a>
+                <a href="https://t.me/yosh_ai" target="_blank" class="footer-link tg"><i
+                        class="fab fa-telegram-plane"></i> @yosh_ai</a>
+            </div>
+            <p>&copy; 2024 Yosh AI — Barcha huquqlar himoyalangan</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ============================================
+           YOSH AI — KURSGA KEYINROQ VIDEO QO'SHISH
+           ============================================ */
+
+        let currentUser = null, courses = [], timerInterval = null, timeRemaining = 900;
+        let isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+        let selectedAuthMethod = 'pattern', generatedOTP = '';
+        let patternDots = [], patternSelected = [], isDrawingPattern = false, patternStep = 'create', firstPattern = [], patternCtx = null;
+        let pinStep = 1, firstPin = '', currentPin = '';
+        let videoFieldCount = 0;
+        let currentCourseId = null; // Hozir ochilgan kurs ID
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (isAuthenticated) {
+                loadUserData();
+                setTimeout(() => showPage('home'), 2200);
+            } else {
+                setTimeout(() => showPage('auth'), 2200);
+            }
+            setupEvents();
+            loadCourses();
+            initPatternCanvas();
+            addVideoField();
+            addVideoField();
+        });
+
+        function setupEvents() {
+            document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
+                if (isAuthenticated) showPage(l.getAttribute('data-page'));
+            }));
+            document.getElementById('hamburger').addEventListener('click', () => document.getElementById('navLinks').classList.toggle('open'));
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('otpForm').addEventListener('submit', handleOTPSubmit);
+            setupOTPInputs();
+            document.getElementById('addCourseForm').addEventListener('submit', handleAddCourse);
+            document.getElementById('searchInput').addEventListener('keyup', handleSearch);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('logoutProfileBtn').addEventListener('click', handleLogout);
+        }
+
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(name);
+            if (page) page.classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.getAttribute('data-page') === name));
+            document.getElementById('logoutBtn').style.display = ['home', 'lessons', 'add', 'profile', 'courseDetail'].includes(name) ? 'inline-block' : 'none';
+            if (name === 'lessons') loadCourses();
+            if (name === 'profile') loadProfile();
+            if (name === 'add') {
+                videoFieldCount = 0;
+                document.getElementById('videoFields').innerHTML = '';
+                addVideoField();
+                addVideoField();
+                // Agar kurslar mavjud bo'lsa, eslatma ko'rsatish
+                courses = JSON.parse(localStorage.getItem('courses') || '[]');
+                document.getElementById('addToExistingSection').style.display = courses.length > 0 ? 'block' : 'none';
+            }
+            document.getElementById('navLinks').classList.remove('open');
+        }
+
+        function selectAuthMethod(m) {
+            selectedAuthMethod = m;
+            document.querySelectorAll('.btn-method').forEach(b => b.classList.toggle('active', b.getAttribute('data-method') === m));
+        }
+
+        /* ===== KOD GENERATSIYA ===== */
+        function generateOTP() {
+            return String(Math.floor(1000 + Math.random() * 9000));
+        }
+
+        function displayCodeOnScreen(otp) {
+            const container = document.getElementById('codeDisplayNumber');
+            container.innerHTML = '';
+            otp.split('').forEach(digit => {
+                const div = document.createElement('div');
+                div.className = 'code-display-digit';
+                div.textContent = digit;
+                container.appendChild(div);
+            });
+            const btn = document.getElementById('codeCopyBtn');
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="fas fa-copy"></i> Nusxa olish';
+        }
+
+        function copyCode() {
+            if (!generatedOTP) return;
+            navigator.clipboard.writeText(generatedOTP).then(() => {
+                const btn = document.getElementById('codeCopyBtn');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i> Nusxalandi!';
+                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fas fa-copy"></i> Nusxa olish'; }, 2000);
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = generatedOTP;
+                ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                const btn = document.getElementById('codeCopyBtn');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i> Nusxalandi!';
+                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fas fa-copy"></i> Nusxa olish'; }, 2000);
+            });
+        }
+
+        /* ===== RO'YXATDAN O'TISH ===== */
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            document.getElementById('registerError').style.display = 'none';
+            if (!name || !phone) return showErr('registerError', 'registerErrorText', 'Barcha maydonlarni to\'ldiring');
+            if (phone.length !== 9 || !/^\d{9}$/.test(phone)) return showErr('registerError', 'registerErrorText', 'Telefon 9 ta raqam bo\'lishi kerak');
+            localStorage.setItem('tempUserName', name);
+            localStorage.setItem('tempPhone', '+998' + phone);
+            localStorage.setItem('tempAuthMethod', selectedAuthMethod);
+            selectedAuthMethod === 'pattern' ? showPatternForm() : showPinForm();
+        }
+
+        function proceedToOTP() {
+            generatedOTP = generateOTP();
+            displayCodeOnScreen(generatedOTP);
+            document.getElementById('patternForm').style.display = 'none';
+            document.getElementById('pinForm').style.display = 'none';
+            document.getElementById('otpForm').style.display = 'flex';
+            document.getElementById('authTitle').textContent = 'Kodni Tasdiqlash';
+            startTimer();
+            setTimeout(() => document.querySelector('.otp-digit').focus(), 150);
+        }
+
+        /* ===== PATTERN ===== */
+        function initPatternCanvas() {
+            const c = document.getElementById('patternCanvas');
+            patternCtx = c.getContext('2d');
+            patternDots = []; patternSelected = [];
+            const pad = 50, w = c.width, h = c.height;
+            for (let r = 0; r < 3; r++)
+                for (let col = 0; col < 3; col++)
+                    patternDots.push({ id: r * 3 + col, x: pad + col * ((w - pad * 2) / 2), y: pad + r * ((h - pad * 2) / 2), active: false });
+            c.addEventListener('mousedown', ps);
+            c.addEventListener('mousemove', pm);
+            c.addEventListener('mouseup', pe);
+            c.addEventListener('mouseleave', pe);
+            c.addEventListener('touchstart', e => { e.preventDefault(); ps(e.touches[0]); }, { passive: false });
+            c.addEventListener('touchmove', e => { e.preventDefault(); pm(e.touches[0]); }, { passive: false });
+            c.addEventListener('touchend', e => { e.preventDefault(); pe(); }, { passive: false });
+            drawPattern();
+        }
+
+        function coords(e) {
+            const c = document.getElementById('patternCanvas'), r = c.getBoundingClientRect();
+            return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+        }
+
+        function ps(e) { isDrawingPattern = true; patternSelected = []; patternDots.forEach(d => d.active = false); document.getElementById('patternStatus').textContent = ''; document.getElementById('patternStatus').className = 'pattern-status'; document.getElementById('patternSubmitBtn').disabled = true; document.getElementById('patternContainer').className = 'pattern-container drawing'; hitDot(coords(e)); drawPattern(); }
+        function pm(e) { if (!isDrawingPattern) return; const p = coords(e); hitDot(p); drawPattern(p.x, p.y); }
+        function pe() { if (!isDrawingPattern) return; isDrawingPattern = false; const pc = document.getElementById('patternContainer'); pc.classList.remove('drawing'); if (patternSelected.length >= 4) { document.getElementById('patternSubmitBtn').disabled = false; const s = document.getElementById('patternStatus'); s.textContent = patternSelected.length + ' ta nuqta'; s.className = 'pattern-status success'; pc.classList.add('success'); } else if (patternSelected.length > 0) { const s = document.getElementById('patternStatus'); s.textContent = 'Kamida 4 ta nuqta!'; s.className = 'pattern-status error'; pc.className = 'pattern-container error'; setTimeout(resetPattern, 900); } drawPattern(); }
+        function hitDot(p) { patternDots.forEach(d => { if (Math.hypot(p.x - d.x, p.y - d.y) < 30 && !patternSelected.includes(d.id)) { patternSelected.push(d.id); d.active = true; } }); }
+
+        function drawPattern(mx, my) {
+            const ctx = patternCtx, w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const clr = patternStep === 'confirm' ? '#34d399' : '#818cf8';
+            const glow = patternStep === 'confirm' ? 'rgba(52,211,153,0.5)' : 'rgba(99,102,241,0.5)';
+            if (patternSelected.length > 0) {
+                ctx.beginPath(); ctx.strokeStyle = clr; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = glow; ctx.shadowBlur = 15;
+                ctx.moveTo(patternDots[patternSelected[0]].x, patternDots[patternSelected[0]].y);
+                for (let i = 1; i < patternSelected.length; i++) ctx.lineTo(patternDots[patternSelected[i]].x, patternDots[patternSelected[i]].y);
+                if (mx !== undefined && my !== undefined && isDrawingPattern) ctx.lineTo(mx, my);
+                ctx.stroke(); ctx.shadowBlur = 0;
+            }
+            patternDots.forEach(d => {
+                const c2 = d.active ? clr : '#3b3b6e';
+                ctx.beginPath(); ctx.arc(d.x, d.y, 24, 0, Math.PI * 2); ctx.fillStyle = d.active ? (patternStep === 'confirm' ? 'rgba(52,211,153,0.2)' : 'rgba(99,102,241,0.2)') : 'transparent'; ctx.fill();
+                ctx.beginPath(); ctx.arc(d.x, d.y, 10, 0, Math.PI * 2); ctx.fillStyle = c2; ctx.fill();
+                if (d.active) { ctx.beginPath(); ctx.arc(d.x, d.y, 28, 0, Math.PI * 2); ctx.strokeStyle = c2; ctx.lineWidth = 1.5; ctx.globalAlpha = .3; ctx.stroke(); ctx.globalAlpha = 1; }
+            });
+        }
+
+        function showPatternForm() { document.getElementById('registerForm').style.display = 'none'; document.getElementById('patternForm').style.display = 'flex'; document.getElementById('authTitle').textContent = 'Parol Chizish'; document.getElementById('patternInfoText').textContent = 'Parol sifatida chizmang (kamida 4 nuqta)'; patternStep = 'create'; firstPattern = []; resetPattern(); }
+        function resetPattern() { patternSelected = []; patternDots.forEach(d => d.active = false); isDrawingPattern = false; document.getElementById('patternStatus').textContent = ''; document.getElementById('patternStatus').className = 'pattern-status'; document.getElementById('patternSubmitBtn').disabled = true; document.getElementById('patternError').style.display = 'none'; document.getElementById('patternContainer').className = 'pattern-container'; drawPattern(); }
+
+        function submitPattern() {
+            if (patternSelected.length < 4) return;
+            if (patternStep === 'create') { firstPattern = [...patternSelected]; patternStep = 'confirm'; document.getElementById('patternInfoText').textContent = 'Chizmang parolni tasdiqlang'; document.getElementById('patternSubmitBtn').disabled = true; resetPattern(); }
+            else {
+                if (JSON.stringify(patternSelected) === JSON.stringify(firstPattern)) { localStorage.setItem('tempPassword', JSON.stringify(firstPattern)); document.getElementById('patternSubmitBtn').disabled = true; proceedToOTP(); }
+                else { showErr('patternError', 'patternErrorText', 'Chizmalar mos kelmadi'); document.getElementById('patternContainer').className = 'pattern-container error'; patternStep = 'create'; firstPattern = []; document.getElementById('patternInfoText').textContent = 'Parol sifatida chizmang'; setTimeout(resetPattern, 1000); }
+            }
+        }
+
+        function backToRegisterFromPattern() { document.getElementById('patternForm').style.display = 'none'; document.getElementById('registerForm').style.display = 'flex'; document.getElementById('authTitle').textContent = 'Hisob Yaratish'; resetPattern(); }
+
+        /* ===== PIN ===== */
+        function showPinForm() { document.getElementById('registerForm').style.display = 'none'; document.getElementById('pinForm').style.display = 'flex'; document.getElementById('authTitle').textContent = 'Parol Kiriting'; pinStep = 1; firstPin = ''; currentPin = ''; updatePinUI(); }
+        function pinKeyPress(n) { if (currentPin.length >= 6) return; currentPin += n; updatePinUI(); if (currentPin.length >= 4) { setTimeout(() => { if (pinStep === 1) { firstPin = currentPin; pinStep = 2; currentPin = ''; updatePinUI(); } else { if (currentPin === firstPin) { localStorage.setItem('tempPassword', currentPin); proceedToOTP(); } else { showErr('pinError', 'pinErrorText', 'Kodlar mos kelmadi'); pinStep = 1; firstPin = ''; currentPin = ''; updatePinUI(); } } }, 250); } }
+        function pinBackspace() { currentPin = currentPin.slice(0, -1); updatePinUI(); }
+        function updatePinUI() { document.querySelectorAll('#pinDisplay .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < currentPin.length)); document.getElementById('pinStepLabel').textContent = pinStep === 1 ? 'Parolni Kiriting' : 'Parolni Tasdiqlang'; document.getElementById('pinStepText').textContent = pinStep === 1 ? '1/2 qadam' : '2/2 qadam'; document.getElementById('pinError').style.display = 'none'; }
+        function backToRegisterFromPin() { document.getElementById('pinForm').style.display = 'none'; document.getElementById('registerForm').style.display = 'flex'; document.getElementById('authTitle').textContent = 'Hisob Yaratish'; pinStep = 1; firstPin = ''; currentPin = ''; }
+
+        /* ===== OTP ===== */
+        function startTimer() { timeRemaining = 900; if (timerInterval) clearInterval(timerInterval); updTimer(); timerInterval = setInterval(() => { timeRemaining--; updTimer(); if (timeRemaining <= 0) { clearInterval(timerInterval); showErr('otpError', 'otpErrorText', 'Vaqt tugadi. Yangi kod oling'); } }, 1000); }
+        function updTimer() { const m = Math.floor(timeRemaining / 60), s = timeRemaining % 60; document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); const t = document.querySelector('.timer'); t.style.background = timeRemaining < 60 ? 'rgba(248,113,113,.08)' : 'rgba(251,191,36,.08)'; t.style.borderColor = timeRemaining < 60 ? 'rgba(248,113,113,.15)' : 'rgba(251,191,36,.15)'; t.style.color = timeRemaining < 60 ? 'var(--danger)' : 'var(--warning)'; }
+
+        function setupOTPInputs() {
+            const inputs = document.querySelectorAll('.otp-digit');
+            inputs.forEach((inp, i) => {
+                inp.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); if (e.target.value && i < inputs.length - 1) inputs[i + 1].focus(); });
+                inp.addEventListener('keyup', e => { if (e.key === 'Backspace' && !e.target.value && i > 0) inputs[i - 1].focus(); });
+                inp.addEventListener('paste', e => { e.preventDefault(); const v = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, ''); v.split('').slice(0, 4).forEach((c, j) => { if (inputs[j]) inputs[j].value = c; }); if (v.length) inputs[Math.min(v.length, 3)].focus(); });
+            });
+        }
+
+        function handleOTPSubmit(e) {
+            e.preventDefault();
+            const code = Array.from(document.querySelectorAll('.otp-digit')).map(i => i.value).join('');
+            if (code.length !== 4) return showErr('otpError', 'otpErrorText', '4 ta raqam kiriting');
+            if (code !== generatedOTP) { showErr('otpError', 'otpErrorText', 'Kod noto\'g\'ri!'); document.querySelectorAll('.otp-digit').forEach(i => i.value = ''); document.querySelector('.otp-digit').focus(); return; }
+            currentUser = { id: Date.now(), name: localStorage.getItem('tempUserName'), phone: localStorage.getItem('tempPhone'), authType: (localStorage.getItem('tempAuthMethod') || 'pattern') === 'pattern' ? 'Chizma parol' : 'PIN kod', createdAt: new Date().toISOString() };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('isAuthenticated', 'true');
+            isAuthenticated = true;
+            clearInterval(timerInterval);
+            document.querySelectorAll('.otp-digit').forEach(i => i.value = '');
+            ['tempUserName', 'tempPhone', 'tempPassword', 'tempAuthMethod'].forEach(k => localStorage.removeItem(k));
+            generatedOTP = '';
+            loadUserData();
+            showPage('home');
+        }
+
+        function resendOTP() { generatedOTP = generateOTP(); displayCodeOnScreen(generatedOTP); document.getElementById('otpError').style.display = 'none'; document.querySelectorAll('.otp-digit').forEach(i => i.value = ''); startTimer(); document.querySelector('.otp-digit').focus(); }
+
+        function backToOTP() { document.getElementById('otpForm').style.display = 'none'; clearInterval(timerInterval); document.querySelectorAll('.otp-digit').forEach(i => i.value = ''); document.getElementById('otpError').style.display = 'none'; (localStorage.getItem('tempAuthMethod') || 'pattern') === 'pattern' ? showPatternForm() : showPinForm(); }
+
+        /* ===== LOGOUT ===== */
+        function handleLogout() {
+            if (!confirm('Chiqmoqchimisiz?')) return;
+            localStorage.removeItem('isAuthenticated'); localStorage.removeItem('currentUser');
+            isAuthenticated = false; currentUser = null; generatedOTP = '';
+            document.getElementById('registerForm').style.display = 'flex'; document.getElementById('registerForm').reset();
+            ['otpForm', 'patternForm', 'pinForm'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById('authTitle').textContent = 'Hisob Yaratish';
+            resetPattern(); pinStep = 1; firstPin = ''; currentPin = ''; updatePinUI();
+            showPage('auth');
+        }
+
+        /* ===== VIDEO FIELD DYNAMIC ===== */
+        function addVideoField() {
+            videoFieldCount++;
+            const div = document.createElement('div');
+            div.className = 'video-field-row';
+            div.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;';
+            div.innerHTML = `
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+                    <input type="text" class="video-name" placeholder="Dars nomi: Masalan 1-dars" style="width:100%;padding:12px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:rgba(255,255,255,.03);color:#fff;font-family:inherit;font-size:.9rem;outline:none;">
+                    <input type="text" class="video-url" placeholder="YouTube link: https://youtube.com/watch?v=..." style="width:100%;padding:12px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:rgba(255,255,255,.03);color:#fff;font-family:inherit;font-size:.9rem;outline:none;">
+                    <span class="video-err" style="color:var(--danger);font-size:.78rem;display:none;"></span>
+                </div>
+                <button type="button" onclick="removeVideoField(this)" style="width:40px;height:40px;border-radius:var(--radius-sm);border:1px solid rgba(248,113,113,.2);background:rgba(248,113,113,.05);color:var(--danger);cursor:pointer;font-size:1rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;">
+                    <i class="fas fa-trash-alt"></i>
+                </button>`;
+            document.getElementById('videoFields').appendChild(div);
+        }
+
+        function removeVideoField(btn) {
+            const row = btn.closest('.video-field-row');
+            row.style.opacity = '0'; row.style.transform = 'translateX(-20px)'; row.style.transition = 'all .3s';
+            setTimeout(() => row.remove(), 300);
+        }
+
+        /* ===== ADD COURSE ===== */
+        function handleAddCourse(e) {
+            e.preventDefault();
+            const title = document.getElementById('courseTitle').value.trim();
+            const desc = document.getElementById('courseDesc').value.trim();
+            document.getElementById('courseTitleError').textContent = '';
+            document.getElementById('successMessage').style.display = 'none';
+            if (!title) return (document.getElementById('courseTitleError').textContent = 'Kurs nomi talab qilinadi');
+            const rows = document.querySelectorAll('#videoFields .video-field-row');
+            let videos = [], hasError = false;
+            rows.forEach(row => {
+                const name = row.querySelector('.video-name').value.trim();
+                const url = row.querySelector('.video-url').value.trim();
+                const err = row.querySelector('.video-err');
+                err.style.display = 'none';
+                if (!name && !url) return; // Bo'sh qatorni tushirib yuborish
+                if (!name || !url) { err.textContent = 'Video nomi va linki majburiy'; err.style.display = 'block'; hasError = true; return; }
+                if (!url.includes('youtube.com') && !url.includes('youtu.be')) { err.textContent = 'YouTube linki noto\'g\'ri'; err.style.display = 'block'; hasError = true; return; }
+                const vid = extVid(url);
+                if (!vid) { err.textContent = 'Video topilmadi'; err.style.display = 'block'; hasError = true; return; }
+                videos.push({ name, url, videoId: vid });
+            });
+            if (hasError) return;
+            const course = { id: Date.now(), title, description: desc, videos, createdAt: new Date().toISOString() };
+            courses.push(course);
+            localStorage.setItem('courses', JSON.stringify(courses));
+            document.getElementById('successText').textContent = `"${title}" kursi ${videos.length} ta video bilan saqlandi!`;
+            document.getElementById('successMessage').style.display = 'flex';
+            document.getElementById('addCourseForm').reset();
+            videoFieldCount = 0; document.getElementById('videoFields').innerHTML = ''; addVideoField(); addVideoField();
+            setTimeout(() => document.getElementById('successMessage').style.display = 'none', 4000);
+        }
+
+        /* ===== KURS DETAYL — VIDEO QO'SHISH/O'CHIRISH ===== */
+
+        // Kurs ichiga yangi video qo'shish (prompt orqali)
+        function addVideoToCurrentCourse() {
+            if (!currentCourseId) return;
+            const name = prompt('Video dars nomi:', `Dars ${getNextVideoNum()}`);
+            if (!name || !name.trim()) return;
+            const url = prompt('YouTube linkini kiriting:', 'https://youtube.com/watch?v=');
+            if (!url || !url.trim()) return;
+            if (!url.includes('youtube.com') && !url.includes('youtu.be')) { alert('YouTube linki noto\'g\'ri!'); return; }
+            const vid = extVid(url);
+            if (!vid) { alert('Video topilmadi!'); return; }
+            saveCourse(function (co) {
+                co.videos.push({ name: name.trim(), url: url.trim(), videoId: vid });
+            });
+            openCourseDetail(currentCourseId); // Sahifani yangilash
+        }
+
+        // Kursdan video o'chirish
+        function deleteVideoFromCourse(videoIndex) {
+            if (!currentCourseId) return;
+            if (!confirm('Ushbu videoni o\'chirmoqchimisiz?')) return;
+            saveCourse(function (co) {
+                co.videos.splice(videoIndex, 1);
+            });
+            openCourseDetail(currentCourseId);
+        }
+
+        // Kursni to'liq o'chirish
+        function deleteCurrentCourse() {
+            if (!currentCourseId) return;
+            const co = courses.find(c => c.id === currentCourseId);
+            if (!co) return;
+            if (!confirm(`"${co.title}" kursini butunlay o\'chirmoqchimisiz?\n\n${co.videos.length} ta video ham o\'chiriladi.`)) return;
+            courses = courses.filter(c => c.id !== currentCourseId);
+            localStorage.setItem('courses', JSON.stringify(courses));
+            currentCourseId = null;
+            showPage('lessons');
+        }
+
+        // Keyingi video raqamini hisoblash
+        function getNextVideoNum() {
+            const co = courses.find(c => c.id === currentCourseId);
+            return co ? co.videos.length + 1 : 1;
+        }
+
+        // Kursni localStorage'da yangilash
+        function saveCourse(modifier) {
+            courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const idx = courses.findIndex(c => c.id === currentCourseId);
+            if (idx !== -1) {
+                modifier(courses[idx]);
+                localStorage.setItem('courses', JSON.stringify(courses));
+            }
+        }
+
+        /* ===== LOAD COURSES ===== */
+        function loadCourses() {
+            const c = document.getElementById('coursesContainer');
+            if (!c) return;
+            courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            if (!courses.length) { c.innerHTML = '<div class="empty-state"><i class="fas fa-graduation-cap"></i><p>Hali kurslar yo\'q</p><button class="btn-secondary" onclick="showPage(\'add\')" style="margin-top:1rem;"><i class="fas fa-plus"></i> Birinchi Kursni Qo\'shish</button></div>'; return; }
+            c.innerHTML = '';
+            courses.forEach(co => c.appendChild(mkCourseCard(co)));
+        }
+
+        function mkCourseCard(co) {
+            const d = document.createElement('div');
+            d.className = 'course-card';
+            const thumb = co.videos.length > 0 ? `https://img.youtube.com/vi/${co.videos[0].videoId}/hqdefault.jpg` : '';
+            d.innerHTML = `
+                <div class="course-thumb" style="background-image:url('${thumb}')">
+                    <div class="course-badge"><i class="fab fa-youtube"></i> ${co.videos.length} ta video</div>
+                    <div class="course-thumb-overlay"><div class="course-play"><i class="fas fa-play" style="margin-left:3px;"></i></div></div>
+                </div>
+                <div class="course-body">
+                    <h3>${co.title}</h3>
+                    <p class="course-desc">${co.description || 'Tavsif yo\'q'}</p>
+                    <div class="course-meta">
+                        <div class="course-videos"><i class="fas fa-play-circle"></i> ${co.videos.length} darslik</div>
+                        <div class="course-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                </div>`;
+            d.addEventListener('click', () => openCourseDetail(co.id));
+            return d;
+        }
+
+        function openCourseDetail(courseId) {
+            courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const co = courses.find(c => c.id === courseId);
+            if (!co) return;
+            currentCourseId = courseId;
+            const thumb = co.videos.length > 0 ? `https://img.youtube.com/vi/${co.videos[0].videoId}/hqdefault.jpg` : '';
+            document.getElementById('detailThumb').style.backgroundImage = `url('${thumb}')`;
+            document.getElementById('detailTitle').textContent = co.title;
+            document.getElementById('detailDesc').textContent = co.description || '';
+            document.getElementById('videoPlayerWrap').innerHTML = '<p style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-size:1rem;"><i class="fas fa-play-circle" style="font-size:3rem;margin-bottom:1rem;display:block;"></i> Videoni tanlang</p>';
+            document.getElementById('videoCount').textContent = `(${co.videos.length} ta)`;
+            const list = document.getElementById('videoList');
+            list.innerHTML = '';
+            if (co.videos.length === 0) {
+                list.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-dim);"><i class="fas fa-film" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.5;"></i>Hali video yo\'q. "Video Qo\'shish" tugmasini bosing.</div>';
+            } else {
+                co.videos.forEach((v, i) => {
+                    const item = document.createElement('div');
+                    item.className = 'video-item';
+                    item.innerHTML = `
+                        <div class="video-num">${i + 1}</div>
+                        <div class="video-title">${v.name}</div>
+                        <button class="video-delete-btn" onclick="event.stopPropagation(); deleteVideoFromCourse(${i})" title="O'chirish"><i class="fas fa-trash-alt"></i></button>
+                    `;
+                    item.addEventListener('click', (e) => {
+                        if (e.target.closest('.video-delete-btn')) return;
+                        document.querySelectorAll('.video-item').forEach(vi => vi.classList.remove('active'));
+                        item.classList.add('active');
+                        document.getElementById('videoPlayerWrap').innerHTML = `<iframe src="https://www.youtube.com/embed/${v.videoId}?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>`;
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
+                    list.appendChild(item);
+                });
+            }
+            showPage('courseDetail');
+        }
+
+        function handleSearch(e) {
+            const q = e.target.value.toLowerCase(), c = document.getElementById('coursesContainer');
+            const filtered = courses.filter(co => co.title.toLowerCase().includes(q) || (co.description || '').toLowerCase().includes(q) || co.videos.some(v => v.name.toLowerCase().includes(q)));
+            c.innerHTML = '';
+            if (!filtered.length) { c.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>Topilmadi</p></div>'; return; }
+            filtered.forEach(co => c.appendChild(mkCourseCard(co)));
+        }
+
+        function extVid(u) {
+            if (!u) return null;
+            try {
+                if (u.includes('youtube.com/watch?v=')) return u.split('v=')[1].split('&')[0];
+                if (u.includes('youtu.be/')) return u.split('youtu.be/')[1].split('?')[0];
+                if (u.includes('youtube.com/embed/')) return u.split('embed/')[1].split('?')[0];
+            } catch (e) { }
+            return null;
+        }
+
+        /* ===== PROFILE ===== */
+        function loadUserData() { const s = localStorage.getItem('currentUser'); if (s) currentUser = JSON.parse(s); }
+        function loadProfile() {
+            if (!currentUser) return showPage('auth');
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileUserName').textContent = currentUser.name;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('profileAuthType').textContent = currentUser.authType || '-';
+            const d = currentUser.createdAt ? new Date(currentUser.createdAt).toLocaleDateString('uz-UZ') : '-';
+            document.getElementById('profileDate').textContent = d;
+        }
+
+        function showErr(eid, tid, msg) { document.getElementById(eid).style.display = 'flex'; document.getElementById(tid).textContent = msg; }
+
+        setTimeout(() => document.getElementById('splash').classList.remove('active'), 2200);
+    </script>
+</body>
+
+</html>
